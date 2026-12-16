@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Berlin – Präsentation</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; overflow: hidden; }
+  body {
+    font-family: "Inter", "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+    background: #f6f4ef; color: #16181d;
+  }
+  .flag { position: fixed; top: 0; left: 0; right: 0; height: 1.2vmin; z-index: 5;
+    background: linear-gradient(to right, #111 0 33.3%, #d2001f 33.3% 66.6%, #f5b800 66.6%); }
+  .slide { position: fixed; inset: 0; display: none; padding: 9vmin 8vmin 10vmin;
+    grid-template-columns: 1.55fr 1fr; gap: 6vmin; align-items: center; }
+  .slide.on { display: grid; }
+  .slide.center { grid-template-columns: 1fr; text-align: center; justify-items: center; }
+  .kicker { font-size: 2.4vmin; letter-spacing: .25em; text-transform: uppercase;
+    color: #d2001f; font-weight: 700; margin-bottom: 2vmin; }
+  h1 { font-size: 7.4vmin; line-height: 1.05; font-weight: 800; letter-spacing: -.02em; margin-bottom: 4vmin; }
+  .center h1 { font-size: 15vmin; margin-bottom: 2vmin; }
+  .sub { font-size: 4.6vmin; color: #444; margin-bottom: 5vmin; }
+  ul { list-style: none; }
+  li { font-size: 4vmin; line-height: 1.3; margin-bottom: 2.8vmin; padding-left: 4vmin; position: relative; }
+  .center li { padding-left: 0; }
+  li::before { content: ""; position: absolute; left: 0; top: 1.7vmin; width: 1.8vmin; height: 1.8vmin;
+    background: #f5b800; border-radius: 50%; }
+  .center li::before { display: none; }
+  .help { display: none; font-size: 2.1vmin; line-height: 1.3; margin-top: .5vmin; }
+  .help .p { color: #0a5fb4; font-weight: 600; }
+  .help .a { color: #666; }
+  body.t .help { display: block; }
+  body.t li { font-size: 3.2vmin; margin-bottom: 1.6vmin; }
+  body.t li::before { top: 1.4vmin; }
+  body.t h1 { font-size: 6vmin; margin-bottom: 3vmin; }
+  body.t .center h1 { font-size: 10vmin; }
+  ul.txt li { display: inline; padding: 0; margin: 0; font-size: 3.4vmin; line-height: 1.6; }
+  ul.txt li::before { display: none; }
+  ul.txt li.brk::after { content: ""; display: block; height: 2.4vmin; }
+  body.t ul.txt li { display: block; font-size: 2.8vmin; line-height: 1.3; margin-bottom: 1.3vmin; }
+  body.t ul.txt li.brk::after { display: none; }
+  body.t .slide > div:first-child { max-height: 82vmin; overflow-y: auto; padding-right: 1vmin; }
+  .slide.wide { grid-template-columns: 1fr; }
+  ul.toc { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 2.4vmin; counter-reset: n; }
+  ul.toc li { counter-increment: n; background: #fff; border-radius: 2vmin; padding: 2.6vmin 2.6vmin 2.6vmin 9vmin;
+    margin: 0; font-weight: 600; border-left: 1vmin solid #d2001f; }
+  ul.toc li::before { content: counter(n); background: none; width: auto; height: auto; left: 3vmin; top: 1.6vmin;
+    font-size: 5vmin; font-weight: 800; color: #f5b800; }
+  body.t ul.toc li { margin: 0; }
+  body.t ul.toc li::before { top: 1.6vmin; }
+  .pic { align-self: center; min-width: 0; }
+  .pic .ph { display: flex; gap: 1vmin; height: 50vmin; border-radius: 2.4vmin 2.4vmin 0 0; overflow: hidden; }
+  .pic img { flex: 1.7; min-width: 0; height: 100%; object-fit: cover; display: block; }
+  .pic img + img { flex: 1; object-position: top; }
+  .cap { background: #16181d; color: #fff; padding: 2.2vmin 3vmin; border-radius: 0 0 2.4vmin 2.4vmin;
+    border-bottom: 1vmin solid #d2001f; }
+  .cap b { font-size: 4.2vmin; color: #f5b800; font-weight: 800; margin-right: 1.5vmin; }
+  .cap span { font-size: 2.6vmin; color: #ddd; display: block; margin-top: .4vmin; }
+  .credit { font-size: 1.4vmin; color: #999; margin-top: .9vmin; text-align: right; }
+  .slide.bg { color: #fff; background-size: cover; background-position: center; }
+  .slide.bg .kicker { color: #f5b800; }
+  .slide.bg .sub { color: #f0f0f0; }
+  .slide.bg .help .p { color: #9cd0ff; }
+  .slide.bg .help .a { color: #ddd; }
+  .slide.bg .credit { position: absolute; left: 0; right: 0; bottom: 6vmin; text-align: center; color: #ccc; }
+  .bar { position: fixed; left: 0; bottom: 0; height: .8vmin; background: #d2001f; transition: width .25s; }
+  .num { position: fixed; right: 3vmin; bottom: 2.5vmin; font-size: 2.2vmin; color: #888; }
+  .keys { position: fixed; left: 3vmin; bottom: 2.5vmin; font-size: 1.9vmin; color: #aaa; }
+  .nav { display: none; }
+  @media (orientation: portrait), (max-width: 700px) {
+    .slide { padding: 52px 18px 92px; grid-template-columns: 1fr; gap: 18px; overflow-y: auto;
+      align-items: start; align-content: start; -webkit-overflow-scrolling: touch; }
+    .slide.center { align-content: center; }
+    .kicker { font-size: 12px; margin-bottom: 8px; }
+    h1, body.t h1 { font-size: 30px; margin-bottom: 14px; }
+    .center h1, body.t .center h1 { font-size: 54px; margin-bottom: 10px; }
+    .sub { font-size: 20px; margin-bottom: 20px; }
+    li, body.t li { font-size: 19px; margin-bottom: 14px; padding-left: 0; }
+    li::before { display: none; }
+    ul.txt li { font-size: 18px; line-height: 1.6; }
+    ul.txt li.brk::after { height: 12px; }
+    body.t ul.txt li { font-size: 18px; line-height: 1.35; margin-bottom: 16px; }
+    .help { font-size: 15px; line-height: 1.35; margin-top: 3px; }
+    h1 .help { font-size: 14px; font-weight: 600; }
+    body.t .slide > div:first-child { max-height: none; overflow: visible; padding-right: 0; }
+    .pic { order: -1; }
+    .pic .ph { height: 52vw; max-height: 300px; gap: 4px; border-radius: 14px 14px 0 0; }
+    .cap { padding: 10px 14px; border-radius: 0 0 14px 14px; border-bottom-width: 5px; }
+    .cap b { font-size: 20px; } .cap span { font-size: 14px; margin-top: 2px; }
+    .credit { font-size: 9px; margin-top: 5px; }
+    .slide.bg .credit { bottom: 70px; }
+    ul.toc { grid-template-columns: 1fr; gap: 10px; }
+    ul.toc li, body.t ul.toc li { padding: 12px 14px 12px 52px; border-radius: 12px; border-left-width: 6px; margin: 0; }
+    ul.toc li::before, body.t ul.toc li::before { display: block; font-size: 24px; left: 16px; top: 8px; }
+    .flag { height: 6px; }
+    .keys { display: none; }
+    .num { top: 16px; bottom: auto; right: 16px; font-size: 13px; z-index: 6; }
+    .slide.bg ~ .num { color: #fff; }
+    .bar { bottom: 58px; height: 4px; z-index: 7; }
+    .nav { display: flex; position: fixed; left: 0; right: 0; bottom: 0; height: 58px; z-index: 6;
+      background: #16181d; }
+    .nav button { flex: 1; border: 0; background: none; color: #fff; font: 700 20px/1 inherit; font-family: inherit; }
+    .nav button + button { border-left: 1px solid #333; }
+    .nav button:active { background: #2a2d35; }
+    #bt { font-size: 14px; color: #f5b800; }
+  }
+</style>
+</head>
+<body>
+<div class="flag"></div>
+<div id="deck"></div>
+<div class="bar" id="bar"></div>
+<div class="keys">← → &nbsp;·&nbsp; F = Vollbild &nbsp;·&nbsp; T = tərcümə</div>
+<div class="num" id="num"></div>
+<div class="nav"><button id="bp" aria-label="Zurück">‹</button><button id="bt">Oxunuş / tərcümə</button><button id="bn" aria-label="Weiter">›</button></div>
+
+<script>
+const S = [
+  { center: true, bg: "titel", credit: "Kasa Fue, CC BY-SA 4.0", kicker: "Präsentation", title: "Berlin", titleAz: "Berlin",
+    sub: "Die Hauptstadt von Deutschland",
+    lines: [
+      ["Guten Tag! Heute präsentiere ich die Stadt Berlin.",
+       "Qu:ten ta:k! Hoyte prezenti:re ix di ştat Berli:n.",
+       "Salam! Bu gün Berlin şəhərini təqdim edirəm."]
+    ] },
+  { wide: true, toc: true, kicker: "Inhalt", title: "Meine Themen", titleAz: "Mövzularım",
+    lines: [
+      ["Wo liegt Berlin?", "Vo: li:kt Berli:n?", "Berlin harada yerləşir?"],
+      ["Berlin in Zahlen", "Berli:n in tsa:len", "Berlin rəqəmlərlə"],
+      ["Die Geschichte", "Di qeşixte", "Tarix"],
+      ["Sehenswürdigkeiten", "Ze:ens-vürdix-kayten", "Görməli yerlər"],
+      ["Essen in Berlin", "Esen in Berli:n", "Berlində yemək"],
+      ["Verkehr", "Fer-ke:r", "Nəqliyyat"],
+      ["Freizeit", "Fray-tsayt", "Asudə vaxt"],
+      ["Kultur und Feste", "Kultu:r unt feste", "Mədəniyyət və bayramlar"],
+      ["Meine Meinung", "Mayne maynunq", "Mənim fikrim"]
+    ] },
+  { kicker: "1 · Lage", title: "Wo liegt Berlin?", titleAz: "Berlin harada yerləşir?",
+    img: ["spree"], credit: "Jorge Royan, CC BY-SA 3.0", fact: ["Die Spree", "der Fluss in Berlin"],
+    lines: [
+      ["Berlin liegt im Nordosten von Deutschland.", "Berli:n li:kt im nord-osten fon Doyçlant.", "Berlin Almaniyanın şimal-şərqində yerləşir."],
+      ["Berlin ist die Hauptstadt von Deutschland und auch ein Bundesland.", "Berli:n ist di haupt-ştat fon Doyçlant unt aux ayn bundes-lant.", "Berlin Almaniyanın paytaxtıdır və həm də federal əyalətdir."],
+      ["Die Stadt ist circa 890 Quadratkilometer groß.", "Di ştat ist tsirka axt-hundert-noyntsix kvadra:t-kilome:ter qro:s.", "Şəhərin sahəsi təxminən 890 kvadrat kilometrdir."],
+      ["Durch Berlin fließt ein Fluss. Er heißt Spree.", "Durx Berli:n fli:st ayn flus. E:r hayst Şpre:.", "Berlindən bir çay axır. Onun adı Şpreedir."],
+      ["In Berlin gibt es auch viele Seen und Wälder.", "In Berli:n qi:pt es aux fi:le ze:en unt velder.", "Berlində çoxlu göl və meşə də var."],
+      ["Das Land Brandenburg liegt um Berlin herum.", "Das lant Brandenburq li:kt um Berli:n herum.", "Brandenburq əyaləti Berlinin ətrafında yerləşir."],
+      ["Von Berlin bis Polen sind es nur circa 80 Kilometer.", "Fon Berli:n bis Po:len zint es nu:r tsirka axtsix kilome:ter.", "Berlindən Polşaya cəmi təxminən 80 kilometrdir."]
+    ] },
+  { kicker: "2 · Zahlen", title: "Berlin in Zahlen", titleAz: "Berlin rəqəmlərlə",
+    img: ["insel"], credit: "Thomas Wolf, CC BY-SA 3.0", fact: ["3,8 Mio.", "Einwohner"],
+    lines: [
+      ["Berlin hat circa 3,8 Millionen Einwohner.", "Berli:n hat tsirka dray komma axt milyo:nen ayn-vo:ner.", "Berlinin təxminən 3,8 milyon əhalisi var."],
+      ["Berlin ist die größte Stadt in Deutschland.", "Berli:n ist di qrö:ste ştat in Doyçlant.", "Berlin Almaniyanın ən böyük şəhəridir."],
+      ["Die Stadt hat 12 Bezirke. Bekannte Bezirke sind Mitte, Pankow und Neukölln.", "Di ştat hat tsvölf be-tsirke. Bekante be-tsirke zint Mite, Panko: unt Noy-köln.", "Şəhərin 12 rayonu var. Tanınmış rayonlar Mitte, Pankov və Noyköllndür."],
+      ["In Berlin leben Menschen aus circa 190 Ländern.", "In Berli:n le:ben menşen aus tsirka hundert-noyntsix lendern.", "Berlində təxminən 190 ölkədən insanlar yaşayır."],
+      ["Viele Menschen sprechen Deutsch, Englisch, Türkisch und Arabisch.", "Fi:le menşen şprexen doyç, enqliş, türkiş unt ara:biş.", "Çox insan alman, ingilis, türk və ərəb dillərində danışır."],
+      ["In Berlin gibt es vier große Universitäten.", "In Berli:n qi:pt es fi:r qro:se univerzite:ten.", "Berlində dörd böyük universitet var."],
+      ["Jedes Jahr kommen viele Millionen Touristen nach Berlin.", "Ye:des ya:r komen fi:le milyo:nen turisten na:x Berli:n.", "Hər il Berlinə milyonlarla turist gəlir."]
+    ] },
+  { kicker: "3 · Geschichte", title: "Die Geschichte", titleAz: "Tarix",
+    img: ["mauer"], credit: "Noir, CC BY-SA 3.0", fact: ["1961–1989", "Die Berliner Mauer"],
+    lines: [
+      ["Berlin ist fast 800 Jahre alt.", "Berli:n ist fast axt-hundert ya:re alt.", "Berlinin təxminən 800 yaşı var."],
+      ["Nach dem Krieg war Berlin geteilt: Es gab Ost-Berlin und West-Berlin.", "Na:x de:m kri:k va:r Berli:n qetaylt: es qa:p ost-Berli:n unt vest-Berli:n.", "Müharibədən sonra Berlin bölünmüşdü: Şərqi Berlin və Qərbi Berlin var idi."],
+      ["Von 1961 bis 1989 gab es die Berliner Mauer.", "Fon noyntse:n-hundert-ayn-unt-zextsix bis noyntse:n-hundert-noyn-unt-axtsix qa:p es di Berli:ner mauer.", "1961-dən 1989-a qədər Berlin divarı var idi."],
+      ["Die Mauer war circa 155 Kilometer lang.", "Di mauer va:r tsirka hundert-fünf-unt-fünftsix kilome:ter lanq.", "Divarın uzunluğu təxminən 155 kilometr idi."],
+      ["Am 9. November 1989 war die Mauer offen.", "Am noynten november noyntse:n-hundert-noyn-unt-axtsix va:r di mauer ofen.", "1989-cu il noyabrın 9-da divar açıldı."],
+      ["Seit 1990 ist Berlin wieder eine Stadt.", "Zayt noyntse:n-hundert-noyntsix ist Berli:n vi:der ayne ştat.", "1990-cı ildən Berlin yenə bir şəhərdir."],
+      ["Heute kann man die Mauer in der East Side Gallery sehen.", "Hoyte kan man di mauer in de:r i:st sayd qeleri ze:en.", "Bu gün divarı East Side Gallery-də görmək olar."]
+    ] },
+  { kicker: "4 · Sehenswürdigkeiten", title: "Was kann man sehen?", titleAz: "Nə görmək olar?",
+    img: ["tor", "turm"], credit: "Thomas Wolf, CC BY-SA 3.0 · Christian Wolf, CC BY-SA 3.0 de", fact: ["Tor und Turm", "Brandenburger Tor · Fernsehturm"],
+    lines: [
+      ["In Berlin gibt es viele Sehenswürdigkeiten.", "In Berli:n qi:pt es fi:le ze:ens-vürdix-kayten.", "Berlində çoxlu görməli yer var."],
+      ["Das Brandenburger Tor ist das Symbol von Berlin. Es ist über 200 Jahre alt.", "Das Brandenburqer to:r ist das zümbo:l fon Berli:n. Es ist ü:ber tsvay-hundert ya:re alt.", "Brandenburq darvazası Berlinin simvoludur. Onun 200-dən çox yaşı var."],
+      ["Der Fernsehturm ist 368 Meter hoch. Oben gibt es ein Restaurant.", "De:r fern-ze:-turm ist dray-hundert-axt-unt-zextsix me:ter ho:x. O:ben qi:pt es ayn restoran.", "Televiziya qülləsinin hündürlüyü 368 metrdir. Yuxarıda restoran var."],
+      ["Auf der Museumsinsel gibt es fünf Museen.", "Auf de:r muze:ums-inzel qi:pt es fünf muze:en.", "Muzey adasında beş muzey var."],
+      ["Im Reichstag arbeitet das Parlament. Das Gebäude hat eine Kuppel aus Glas.", "Im rayxs-ta:k arbaytet das parlament. Das qeboyde hat ayne kupel aus qla:s.", "Reyxstaqda parlament işləyir. Binanın şüşə günbəzi var."],
+      ["Der Berliner Dom ist eine große und schöne Kirche.", "De:r Berli:ner do:m ist ayne qro:se unt şö:ne kirxe.", "Berlin kafedralı böyük və gözəl bir kilsədir."],
+      ["Der Alexanderplatz ist ein bekannter Platz im Zentrum.", "De:r Aleksander-plats ist ayn bekanter plats im tsentrum.", "Aleksanderplats mərkəzdə tanınmış bir meydandır."]
+    ] },
+  { kicker: "5 · Essen", title: "Essen in Berlin", titleAz: "Berlində yemək",
+    img: ["currywurst"], credit: "Ziko van Dijk, CC BY-SA 4.0", fact: ["Currywurst", "kommt aus Berlin"],
+    lines: [
+      ["Das Essen in Berlin ist sehr international.", "Das esen in Berli:n ist ze:r inter-natsiona:l.", "Berlində yemək çox beynəlxalqdır."],
+      ["In Berlin isst man gern Currywurst und Döner.", "In Berli:n ist man gern körri-vurst unt dö:ner.", "Berlində currywurst və dönəri sevərək yeyirlər."],
+      ["Die Currywurst kommt aus Berlin. Sie ist eine Wurst mit Soße und Curry.", "Di körri-vurst komt aus Berli:n. Zi: ist ayne vurst mit zo:se unt körri.", "Currywurst Berlindən gəlir. O, sous və karri ilə kolbasadır."],
+      ["Man isst sie oft mit Pommes.", "Man ist zi: oft mit pomes.", "Onu çox vaxt kartof fri ilə yeyirlər."],
+      ["Auch der Döner ist sehr beliebt. In Berlin gibt es über 1000 Dönerläden.", "Aux de:r dö:ner ist ze:r beli:pt. In Berli:n qi:pt es ü:ber tauzent dö:ner-le:den.", "Dönər də çox sevilir. Berlində 1000-dən çox dönərxana var."],
+      ["Zum Frühstück essen viele Berliner Brötchen. In Berlin heißen sie „Schrippen“.", "Tsum frü:-ştük esen fi:le Berli:ner brö:t-xen. In Berli:n haysen zi: şripen.", "Səhər yeməyində çox berlinli kiçik çörək yeyir. Berlində onlara “Şrippen” deyirlər."],
+      ["Ich möchte die Currywurst probieren.", "İx möxte di körri-vurst probi:ren.", "Mən currywurst dadmaq istəyirəm."]
+    ] },
+  { kicker: "6 · Verkehr", title: "Verkehr", titleAz: "Nəqliyyat",
+    img: ["ubahn"], credit: "Sarah Jane (Flickr), CC BY 2.0", fact: ["U-Bahn", "auf der Oberbaumbrücke"],
+    lines: [
+      ["In Berlin braucht man kein Auto.", "In Berli:n brauxt man kayn auto.", "Berlində maşına ehtiyac yoxdur."],
+      ["Man fährt mit der U-Bahn und mit der S-Bahn.", "Man fe:rt mit de:r u:-ba:n unt mit de:r es-ba:n.", "Metro və şəhər qatarı ilə gedirlər."],
+      ["Die U-Bahn hat neun Linien.", "Di u:-ba:n hat noyn li:nien.", "Metronun doqquz xətti var."],
+      ["Es gibt auch viele Busse und Straßenbahnen.", "Es qi:pt aux fi:le buse unt ştra:sen-ba:nen.", "Çoxlu avtobus və tramvay da var."],
+      ["Viele Leute fahren Fahrrad. Es gibt viele Radwege.", "Fi:le loyte fa:ren fa:r-ra:t. Es qi:pt fi:le ra:t-ve:qe.", "Çox adam velosiped sürür. Çoxlu velosiped yolu var."],
+      ["Der Hauptbahnhof ist sehr groß und modern.", "De:r haupt-ba:n-ho:f ist ze:r qro:s unt modern.", "Mərkəzi vağzal çox böyük və müasirdir."],
+      ["Der Flughafen von Berlin heißt BER.", "De:r flu:k-ha:fen fon Berli:n hayst be:-e:-er.", "Berlin hava limanının adı BER-dir."]
+    ] },
+  { kicker: "7 · Freizeit", title: "Freizeit", titleAz: "Asudə vaxt",
+    img: ["tiergarten"], credit: "Perituss, CC0", fact: ["Tiergarten", "ein großer Park"],
+    lines: [
+      ["Berlin ist eine grüne Stadt.", "Berli:n ist ayne qrü:ne ştat.", "Berlin yaşıl şəhərdir."],
+      ["Es gibt viele Parks, Seen und Wälder.", "Es qi:pt fi:le parks, ze:en unt velder.", "Çoxlu park, göl və meşə var."],
+      ["Der Tiergarten ist ein großer Park im Zentrum.", "De:r ti:r-qarten ist ayn qro:ser park im tsentrum.", "Tirqarten mərkəzdə böyük bir parkdır."],
+      ["Im Sommer sitzen viele Leute im Park. Sie grillen, spielen Fußball oder lesen.", "Im zomer zitsen fi:le loyte im park. Zi: qrilen, şpi:len fu:s-bal o:der le:zen.", "Yayda çox adam parkda oturur. Onlar manqal edir, futbol oynayır və ya oxuyurlar."],
+      ["Der Wannsee ist ein bekannter See. Dort kann man schwimmen.", "De:r van-ze: ist ayn bekanter ze:. Dort kan man şvimen.", "Vannzee tanınmış göldür. Orada üzmək olar."],
+      ["Der Zoo von Berlin ist sehr alt und hat viele Tiere.", "De:r tso: fon Berli:n ist ze:r alt unt hat fi:le ti:re.", "Berlin zooparkı çox qədimdir və orada çoxlu heyvan var."],
+      ["Am Abend geht man ins Kino, ins Theater oder ins Konzert.", "Am a:bent qe:t man ins ki:no, ins tea:ter o:der ins kon-tsert.", "Axşam kinoya, teatra və ya konsertə gedirlər."]
+    ] },
+  { kicker: "8 · Kultur und Feste", title: "Kultur und Feste", titleAz: "Mədəniyyət və bayramlar",
+    img: ["markt"], credit: "Sergey Galyonkin, CC BY-SA 2.0", fact: ["Weihnachtsmarkt", "im Dezember"],
+    lines: [
+      ["Berlin ist eine Kulturstadt.", "Berli:n ist ayne kultu:r-ştat.", "Berlin mədəniyyət şəhəridir."],
+      ["Es gibt über 170 Museen und viele Theater.", "Es qi:pt ü:ber hundert-zi:ptsix muze:en unt fi:le tea:ter.", "170-dən çox muzey və çoxlu teatr var."],
+      ["Im Februar gibt es die Berlinale. Das ist ein großes Filmfestival.", "Im fe:brua:r qi:pt es di berlina:le. Das ist ayn qro:ses film-festival.", "Fevralda Berlinale olur. Bu, böyük film festivalıdır."],
+      ["Im Mai oder Juni feiert man den Karneval der Kulturen.", "Im may o:der yu:ni fayert man de:n karneval de:r kultu:ren.", "May və ya iyunda Mədəniyyətlər Karnavalı qeyd olunur."],
+      ["Im Dezember gibt es viele Weihnachtsmärkte.", "Im de-tsember qi:pt es fi:le vaynaxts-merkte.", "Dekabrda çoxlu Milad bazarı olur."],
+      ["Dort isst man Lebkuchen und Bratwurst und trinkt heißen Kakao.", "Dort ist man le:p-ku:xen unt bra:t-vurst unt trinkt haysen kakau.", "Orada zəncəfilli peçenye və qızardılmış kolbasa yeyir, isti kakao içirlər."],
+      ["Am 31. Dezember feiern viele Menschen Silvester am Brandenburger Tor.", "Am ayn-unt-draysixsten de-tsember fayern fi:le menşen zilvester am Brandenburqer to:r.", "Dekabrın 31-də çox insan Yeni ili Brandenburq darvazasının yanında qeyd edir."]
+    ] },
+  { kicker: "9 · Meine Meinung", title: "Warum Berlin?", titleAz: "Niyə Berlin?",
+    img: ["dom"], credit: "Ansgar Koreng, CC BY 3.0 de", fact: ["Berliner Dom", "im Zentrum von Berlin"],
+    lines: [
+      ["Ich finde Berlin sehr interessant.", "İx finde Berli:n ze:r interesant.", "Məncə Berlin çox maraqlıdır."],
+      ["Die Stadt ist groß, modern und international.", "Di ştat ist qro:s, modern unt inter-natsiona:l.", "Şəhər böyük, müasir və beynəlxalqdır."],
+      ["Berlin hat eine interessante Geschichte und viel Kultur.", "Berli:n hat ayne interesante qeşixte unt fi:l kultu:r.", "Berlinin maraqlı tarixi və zəngin mədəniyyəti var."],
+      ["Berlin ist eine Stadt für junge Leute.", "Berli:n ist ayne ştat für yunqe loyte.", "Berlin gənclər üçün bir şəhərdir."],
+      ["Ich möchte Berlin einmal besuchen.", "İx möxte Berli:n aynma:l bezu:xen.", "Bir dəfə Berlinə getmək istəyirəm."],
+      ["Ich möchte das Brandenburger Tor sehen und eine Currywurst essen.", "İx möxte das Brandenburqer to:r ze:en unt ayne körri-vurst esen.", "Brandenburq darvazasını görmək və currywurst yemək istəyirəm."],
+      ["Vielleicht fahre ich im Sommer nach Berlin.", "Fi:layxt fa:re ix im zomer na:x Berli:n.", "Bəlkə yayda Berlinə gedərəm."]
+    ] },
+  { center: true, bg: "reichstag", credit: "Matthew Field, GFDL 1.2", kicker: "Ende", title: "Danke!", titleAz: "Təşəkkürlər!",
+    lines: [
+      ["Vielen Dank für die Aufmerksamkeit!",
+       "Fi:len dank für di auf-merk-za:m-kayt!",
+       "Diqqətinizə görə çox sağ olun!"],
+      ["Gibt es Fragen?",
+       "Qi:pt es fra:qen?",
+       "Sual var?"]
+    ] }
+];
+
+const deck = document.getElementById("deck");
+deck.innerHTML = S.map(s => `
+  <section class="slide${s.center ? " center" : ""}${s.wide ? " wide" : ""}${s.bg ? " bg" : ""}"${s.bg ? ` style="background-image:linear-gradient(rgba(10,12,16,.6),rgba(10,12,16,.72)),url(img/${s.bg}.jpg)"` : ""}>
+    <div>
+      <div class="kicker">${s.kicker}</div>
+      <h1>${s.title}<div class="help"><span class="a">${s.titleAz}</span></div></h1>
+      ${s.sub ? `<div class="sub">${s.sub}</div>` : ""}
+      <ul class="${s.toc ? "toc" : s.center ? "" : "txt"}">${s.lines.map((l, k) => `<li class="${k === Math.ceil(s.lines.length / 2) - 1 ? "brk" : ""}">${l[0]}
+        <div class="help"><div class="p">${l[1]}</div><div class="a">${l[2]}</div></div></li>`).join("")}</ul>
+    </div>
+    ${s.img ? `<figure class="pic"><div class="ph">${s.img.map(n => `<img src="img/${n}.jpg" alt="">`).join("")}</div>
+      <figcaption class="cap"><b>${s.fact[0]}</b><span>${s.fact[1]}</span></figcaption>
+      <div class="credit">Foto: ${s.credit} · Wikimedia Commons</div></figure>` : ""}
+    ${s.bg ? `<div class="credit">Foto: ${s.credit} · Wikimedia Commons</div>` : ""}
+  </section>`).join("");
+
+const slides = [...document.querySelectorAll(".slide")];
+let i = Math.min(Math.max(parseInt(location.hash.slice(1)) - 1 || 0, 0), slides.length - 1);
+function show(n) {
+  i = Math.min(Math.max(n, 0), slides.length - 1);
+  slides.forEach((s, k) => s.classList.toggle("on", k === i));
+  document.getElementById("bar").style.width = ((i + 1) / slides.length * 100) + "%";
+  document.getElementById("num").textContent = (i + 1) + " / " + slides.length;
+  slides[i].scrollTop = 0;
+  history.replaceState(null, "", "#" + (i + 1));
+}
+addEventListener("keydown", e => {
+  if (["ArrowRight", "ArrowDown", "PageDown", " ", "Enter"].includes(e.key)) { e.preventDefault(); show(i + 1); }
+  else if (["ArrowLeft", "ArrowUp", "PageUp", "Backspace"].includes(e.key)) { e.preventDefault(); show(i - 1); }
+  else if (e.key === "Home") show(0);
+  else if (e.key === "End") show(slides.length - 1);
+  else if (e.key.toLowerCase() === "f") {
+    document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+  }
+  else if (e.key.toLowerCase() === "t") document.body.classList.toggle("t");
+});
+const mobile = matchMedia("(orientation: portrait), (max-width: 700px)");
+addEventListener("click", e => {
+  if (e.target.closest(".nav") || mobile.matches) return;
+  show(i + (e.clientX < innerWidth * 0.25 ? -1 : 1));
+});
+document.getElementById("bp").onclick = () => show(i - 1);
+document.getElementById("bn").onclick = () => show(i + 1);
+document.getElementById("bt").onclick = () => document.body.classList.toggle("t");
+let tx = 0, ty = 0;
+addEventListener("touchstart", e => { tx = e.touches[0].clientX; ty = e.touches[0].clientY; }, { passive: true });
+addEventListener("touchend", e => {
+  const dx = e.changedTouches[0].clientX - tx, dy = e.changedTouches[0].clientY - ty;
+  if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) show(i + (dx < 0 ? 1 : -1));
+}, { passive: true });
+if (mobile.matches) document.body.classList.add("t");
+if (new URLSearchParams(location.search).has("t")) document.body.classList.add("t");
+show(i);
+</script>
+</body>
+</html>
