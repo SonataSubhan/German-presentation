@@ -79,6 +79,10 @@
   .num { position: fixed; right: 3vmin; bottom: 2.5vmin; font-size: 2.2vmin; color: #888; }
   body.dark .by, body.dark .num { color: rgba(255, 255, 255, .82); }
   .keys { position: fixed; left: 3vmin; bottom: 2.5vmin; font-size: 1.9vmin; color: #aaa; }
+  .dl { position: fixed; top: 2vmin; right: 3vmin; z-index: 6; font-size: 1.8vmin; font-weight: 700;
+    letter-spacing: .04em; color: #f5b800; background: #16181d; text-decoration: none;
+    padding: .8vmin 2vmin; border-radius: 999px; border: 1px solid rgba(245, 184, 0, .65); }
+  .dl:hover, .dl:focus-visible { background: #2a2d35; }
   .nav { display: none; }
   @media (orientation: portrait), (max-width: 700px) {
     .slide { padding: 52px 18px 92px; grid-template-columns: 1fr; gap: 18px; overflow-y: auto;
@@ -109,6 +113,7 @@
     .flag { height: 6px; }
     .keys { display: none; }
     .by { top: 16px; left: 16px; font-size: 12px; }
+    .dl { top: 10px; right: 68px; font-size: 12px; padding: 5px 12px; }
     .num { top: 16px; bottom: auto; right: 16px; font-size: 13px; z-index: 6; }
     .slide.bg ~ .num { color: #fff; }
     .bar { bottom: 58px; height: 4px; z-index: 7; }
@@ -124,6 +129,7 @@
 <body>
 <div class="flag"></div>
 <div class="by">Erstellt von Subhan Huseynov</div>
+<a class="dl" href="Berlin-Praesentation.pptx" download aria-label="Präsentation als PowerPoint herunterladen">↓ PPTX</a>
 <div id="deck"></div>
 <div class="bar" id="bar"></div>
 <div class="keys">← → &nbsp;·&nbsp; F = Vollbild &nbsp;·&nbsp; T = tərcümə</div>
@@ -303,7 +309,7 @@ addEventListener("keydown", e => {
 });
 const mobile = matchMedia("(orientation: portrait), (max-width: 700px)");
 addEventListener("click", e => {
-  if (e.target.closest(".nav") || mobile.matches) return;
+  if (e.target.closest(".nav, .dl") || mobile.matches) return;
   show(i + (e.clientX < innerWidth * 0.25 ? -1 : 1));
 });
 document.getElementById("bp").onclick = () => show(i - 1);
