@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Berlin – Präsentation</title>
+<meta name="author" content="Subhan Huseynov">
+<title>Berlin – Präsentation · Subhan Huseynov</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body { height: 100%; overflow: hidden; }
@@ -22,6 +23,13 @@
   h1 { font-size: 7.4vmin; line-height: 1.05; font-weight: 800; letter-spacing: -.02em; margin-bottom: 4vmin; }
   .center h1 { font-size: 15vmin; margin-bottom: 2vmin; }
   .sub { font-size: 4.6vmin; color: #444; margin-bottom: 5vmin; }
+  .author {
+    display: inline-block; font-size: 2.4vmin; font-weight: 600; letter-spacing: .04em;
+    color: #fff; background: rgba(255, 255, 255, .14);
+    border: 1px solid rgba(245, 184, 0, .65); border-radius: 999px;
+    padding: 1vmin 2.8vmin; margin-bottom: 4.5vmin; backdrop-filter: blur(6px);
+  }
+  .author b { color: #f5b800; font-weight: 700; }
   ul { list-style: none; }
   li { font-size: 4vmin; line-height: 1.3; margin-bottom: 2.8vmin; padding-left: 4vmin; position: relative; }
   .center li { padding-left: 0; }
@@ -66,7 +74,10 @@
   .slide.bg .help .a { color: #ddd; }
   .slide.bg .credit { position: absolute; left: 0; right: 0; bottom: 6vmin; text-align: center; color: #ccc; }
   .bar { position: fixed; left: 0; bottom: 0; height: .8vmin; background: #d2001f; transition: width .25s; }
+  .by { position: fixed; top: 2.4vmin; left: 3vmin; font-size: 1.8vmin; font-weight: 600;
+    color: #777; letter-spacing: .03em; z-index: 6; }
   .num { position: fixed; right: 3vmin; bottom: 2.5vmin; font-size: 2.2vmin; color: #888; }
+  body.dark .by, body.dark .num { color: rgba(255, 255, 255, .82); }
   .keys { position: fixed; left: 3vmin; bottom: 2.5vmin; font-size: 1.9vmin; color: #aaa; }
   .nav { display: none; }
   @media (orientation: portrait), (max-width: 700px) {
@@ -77,6 +88,7 @@
     h1, body.t h1 { font-size: 30px; margin-bottom: 14px; }
     .center h1, body.t .center h1 { font-size: 54px; margin-bottom: 10px; }
     .sub { font-size: 20px; margin-bottom: 20px; }
+    .author { font-size: 14px; padding: 6px 16px; margin-bottom: 20px; }
     li, body.t li { font-size: 19px; margin-bottom: 14px; padding-left: 0; }
     li::before { display: none; }
     ul.txt li { font-size: 18px; line-height: 1.6; }
@@ -96,6 +108,7 @@
     ul.toc li::before, body.t ul.toc li::before { display: block; font-size: 24px; left: 16px; top: 8px; }
     .flag { height: 6px; }
     .keys { display: none; }
+    .by { top: 16px; left: 16px; font-size: 12px; }
     .num { top: 16px; bottom: auto; right: 16px; font-size: 13px; z-index: 6; }
     .slide.bg ~ .num { color: #fff; }
     .bar { bottom: 58px; height: 4px; z-index: 7; }
@@ -110,6 +123,7 @@
 </head>
 <body>
 <div class="flag"></div>
+<div class="by">Erstellt von Subhan Huseynov</div>
 <div id="deck"></div>
 <div class="bar" id="bar"></div>
 <div class="keys">← → &nbsp;·&nbsp; F = Vollbild &nbsp;·&nbsp; T = tərcümə</div>
@@ -120,6 +134,7 @@
 const S = [
   { center: true, bg: "titel", credit: "Kasa Fue, CC BY-SA 4.0", kicker: "Präsentation", title: "Berlin", titleAz: "Berlin",
     sub: "Die Hauptstadt von Deutschland",
+    author: "Subhan Huseynov",
     lines: [
       ["Guten Tag! Heute präsentiere ich die Stadt Berlin.",
        "Qu:ten ta:k! Hoyte prezenti:re ix di ştat Berli:n.",
@@ -237,6 +252,7 @@ const S = [
       ["Vielleicht fahre ich im Sommer nach Berlin.", "Fi:layxt fa:re ix im zomer na:x Berli:n.", "Bəlkə yayda Berlinə gedərəm."]
     ] },
   { center: true, bg: "reichstag", credit: "Matthew Field, GFDL 1.2", kicker: "Ende", title: "Danke!", titleAz: "Təşəkkürlər!",
+    author: "Subhan Huseynov",
     lines: [
       ["Vielen Dank für die Aufmerksamkeit!",
        "Fi:len dank für di auf-merk-za:m-kayt!",
@@ -254,6 +270,7 @@ deck.innerHTML = S.map(s => `
       <div class="kicker">${s.kicker}</div>
       <h1>${s.title}<div class="help"><span class="a">${s.titleAz}</span></div></h1>
       ${s.sub ? `<div class="sub">${s.sub}</div>` : ""}
+      ${s.author ? `<div class="author">Erstellt von <b>${s.author}</b></div>` : ""}
       <ul class="${s.toc ? "toc" : s.center ? "" : "txt"}">${s.lines.map((l, k) => `<li class="${k === Math.ceil(s.lines.length / 2) - 1 ? "brk" : ""}">${l[0]}
         <div class="help"><div class="p">${l[1]}</div><div class="a">${l[2]}</div></div></li>`).join("")}</ul>
     </div>
@@ -268,6 +285,7 @@ let i = Math.min(Math.max(parseInt(location.hash.slice(1)) - 1 || 0, 0), slides.
 function show(n) {
   i = Math.min(Math.max(n, 0), slides.length - 1);
   slides.forEach((s, k) => s.classList.toggle("on", k === i));
+  document.body.classList.toggle("dark", !!S[i].bg);
   document.getElementById("bar").style.width = ((i + 1) / slides.length * 100) + "%";
   document.getElementById("num").textContent = (i + 1) + " / " + slides.length;
   slides[i].scrollTop = 0;
